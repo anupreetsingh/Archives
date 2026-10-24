@@ -465,6 +465,8 @@ The Mac wants `www.example.com`, and nothing is cached anywhere:
 7. The recursive resolver caches every step, including the root's and `.com`'s referrals, and returns the answer to the Mac.
 8. `mDNSResponder` caches the answer for its TTL and hands the IP to the app, which can now open a TCP connection.
 
+`getaddrinfo` is the standard POSIX function for turning a name into addresses, and it's how almost every program reaches `mDNSResponder`. Browsers, `curl`, `ping` and most apps call it rather than talking DNS themselves. On macOS, the system library passes the call to `mDNSResponder`, which does the actual lookup.
+
 The stub asks a single **recursive** question ("get me the answer"). The recursive resolver then asks a series of **iterative** questions ("who should I ask next?").
 
 In practice, steps 4 and 5 almost never happen: a busy recursive resolver (your ISP's, 1.1.1.1) serves so many users that it already has the root and `.com` referrals cached. Even when the name itself isn't cached, the lookup is usually one trip, straight to the authoritative server.

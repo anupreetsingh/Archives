@@ -209,8 +209,8 @@ Apple Silicon has no L3. Its last level is a **System Level Cache (SLC)** shared
 
 - Caches don't store single bytes. Memory moves between RAM and the caches in fixed-size blocks called **cache lines**: 64 bytes on most x86 CPUs, 128 bytes on Apple Silicon (`sysctl -n hw.cachelinesize` prints `128`).
 - Reading one byte loads its whole line, so the neighboring bytes come along for free.
-- A cache line is to the CPU caches what a [page](#pages-and-frames) is to RAM: the unit everything moves in, just much smaller (64–128 B vs 4–16 KB).
-- Writes usually stay in the cache. A written line is marked **dirty** and only written back to RAM when it's evicted, the same idea as [dirty pages](#reclaiming-memory-clean-dirty-compressed-and-swapped-pages).
+- A cache line is to the CPU caches what a [page](../Operating%20Systems/Foundations/Virtual%20Memory.md#pages-and-frames) is to RAM: the unit everything moves in, just much smaller (64–128 B vs 4–16 KB).
+- Writes usually stay in the cache. A written line is marked **dirty** and only written back to RAM when it's evicted, the same idea as [dirty pages](../Operating%20Systems/Foundations/Virtual%20Memory.md#reclaiming-memory-clean-dirty-compressed-and-swapped-pages).
 
 #### Why Caches Work: Locality
 
@@ -476,103 +476,7 @@ The program attempts to write through an invalid memory address, causing the OS 
 
 ### Virtual Memory
 
-Every process sees the memory layout above as if it owns one huge, contiguous block of memory starting near address `0`. This is an illusion maintained jointly by the OS and a piece of CPU hardware called the **MMU** (Memory Management Unit).
-
-In reality:
-
-- Physical RAM is limited and shared by **all** processes at once.
-- The free frames available in RAM are scattered, not contiguous.
-- The total memory demanded by all processes can exceed the physical RAM installed.
-
-**Virtual memory** is the abstraction layer that hides all of this. It gives each process its own private **virtual address space** and translates the virtual addresses the program uses into real **physical addresses** in RAM at runtime.
-
-Why this is useful:
-
-- **Isolation / security:** A process can only name addresses inside its own space. It has no way to even express an address that points into another process's memory.
-- **Simplicity:** Every program can be compiled as if it starts at the same fixed address. The compiler and linker never need to know where in RAM the program will actually be placed.
-- **Overcommit:** Because virtual addresses are mapped lazily, processes can reserve far more memory than physically exists, as long as they don't use all of it at once.
-
-#### Pages and Frames
-
-- The virtual address space is divided into fixed-size blocks called **pages** (commonly 4 KB on x86-64 and Linux, and 16 KB on Apple Silicon Macs and iOS devices).
-- Physical RAM is divided into equally sized blocks called **frames**.
-- Any virtual page can be placed in any physical frame. The seemingly contiguous pages of one process do **not** need to land in contiguous frames.
-
-#### Page Table
-
-- Each process has its own data structure called Page Table, maintained by the OS that maps a **virtual page number → physical frame number**.
-- Because the table is per-process, the *same* virtual address in two different processes maps to *different* frames. This is what makes isolation work.
-
-#### TLB (Translation Lookaside Buffer)
-
-The page table is stored in RAM. If the MMU had to read it on every memory access, each load would first need extra RAM reads just to find the physical address. And it's more than one extra read: on 64-bit systems the page table is a tree several levels deep (4 on x86-64), so one lookup, called a **page-table walk**, can take several reads.
-
-The fix is the same idea as the [CPU caches](#cpu-caches): the **TLB** is a small cache inside the MMU that holds recently used **virtual page → physical frame** translations.
-
-```mermaid
-flowchart LR
-    VA["Virtual address"] --> T{"In TLB?"}
-    T -->|hit| PA["Physical address"]
-    T -->|miss| W["Walk page table"]
-    W -->|page in RAM| F["Fill TLB"] --> PA
-    W -->|not in RAM| PF["Page fault → OS"]
-    PA --> C["CPU caches / RAM"]
-```
-
-On every memory access:
-
-1. The CPU issues a virtual address. The MMU splits it into a **virtual page number** (the high bits) and an **offset** within the page (the low bits: 12 bits for 4 KB pages, 14 for 16 KB).
-2. The MMU looks up the page number in the TLB.
-   - **TLB hit:** the frame number comes back almost immediately.
-   - **TLB miss:** the MMU walks the page table to find the entry, then stores it in the TLB for next time.
-3. Frame number + offset gives the physical address, which goes to the CPU caches and RAM as usual. Only the page number is translated; the offset stays the same.
-4. If the walk finds the page isn't in RAM (never touched, dropped, compressed, or swapped), the CPU raises a **page fault** and the OS takes over, as described in [Reclaiming Memory](#reclaiming-memory-clean-dirty-compressed-and-swapped-pages).
-
-Points worth knowing:
-
-- The TLB is small (tens to a few thousand entries), but most accesses hit, thanks to the same locality that makes CPU caches work.
-- **TLB reach** = entries × page size: how much memory the TLB can cover without missing. Bigger pages mean more reach. With 16 KB pages, each entry covers 4× as much memory as with 4 KB, which is one benefit of Apple's page size, and why servers running large databases use **huge pages** (2 MB or 1 GB).
-- **Context switches:** TLB entries belong to one address space. When the CPU switches to another process, the OS either flushes the TLB, so the new process starts empty and pays for misses, or tags each entry with an address-space ID (**ASID** on ARM, **PCID** on x86) so entries from different processes can coexist. Switching between threads of the same process needs neither, because they share one page table.
-
-#### Reclaiming Memory: Clean, Dirty, Compressed, and Swapped Pages
-
-When free frames run low, the OS has to take frames back from pages that already hold them. How expensive that is comes down to one question: **does an up-to-date copy of this page already exist somewhere else?**
-
-The OS works through these options from cheapest to most drastic:
-
-1. **Clean pages are dropped.** A clean page is identical to a copy on disk: executable code, read-only `mmap`'d files, file data read in and not modified. The OS frees the frame and clears the page-table entry. If the page is touched again, a page fault re-reads it from the disk.
-2. **Dirty pages are compressed.** A dirty page has no up-to-date copy anywhere else. Either it was modified after loading, or it never had a backing file at all (heap and stack, called **anonymous** memory). Dropping it would lose data, so it has to be saved first. A dirty page backed by a file (e.g. a writable `mmap`) can be written back to that file and then dropped. Anonymous pages have nowhere to go, so the OS **compresses** them: several pages are packed into fewer frames, still in RAM. Getting one back costs a decompression, which is much faster than a disk read. macOS and iOS do this by default; Linux offers it through zswap and zram.
-3. **Dirty pages are swapped.** If compression isn't enough, pages are written to a **swap** area on disk and their frames are freed. Touching one again triggers a page fault that reads it back from disk, the slowest path. On macOS, it's the already-compressed pages that get written out.
-4. **Processes are killed.** When nothing else can be freed, the OS terminates a process to get its memory back. On Apple platforms this is **jetsam**, the kernel's memory-pressure killer: a subsystem in XNU (not a daemon) that kills the process in the lowest priority band, set by launchd and runningboardd, until enough memory is free. How often that happens depends on the platform:
-   - Linux: the **OOM killer** picks the process with the highest OOM score and kills it.
-   - iOS: jetsam kills often. iPhones don't swap at all (M-series iPads are the exception), so exceeding the memory limit means being killed.
-   - macOS: ordinary apps have no fixed limit. Memory pressure pushes pages to compression and then swap, so the cost is slowdown, not termination. A process is killed only if it opted in to being reclaimed when idle (`EnablePressuredExit`, Sudden Termination), has an explicit jetsam limit (some Apple daemons), or swap itself runs out.
-
-The hardware tracks what the OS needs here. Each page-table entry has a **dirty bit**, set by the MMU on the first write to the page, and an **accessed bit**, set on any use. The OS reads the dirty bit to decide whether a page can be dropped or must be saved, and the accessed bit to find cold pages to evict first.
-
-| State      | Where the data lives                | Example                          | To free the frame          | To use it again            |
-|------------|-------------------------------------|----------------------------------|----------------------------|----------------------------|
-| Clean      | RAM, plus an identical copy in a file | App code, read-only `mmap`      | Just drop it               | Page fault, re-read file   |
-| Dirty      | Only in RAM                         | Heap and stack pages after a write | Compress or swap it first | Already resident           |
-| Compressed | RAM, packed with other pages        | A cold heap page                 | Swap it out (macOS)        | Page fault, decompress     |
-| Swapped    | Swap area on disk                   | A long-idle heap page            | Already freed              | Page fault, disk read      |
-
-**Why it matters**
-
-Apple's **footprint** metric answers one question: *how much of this process's memory can the OS **not** take back immediately?*
-
-- Clean pages: can be taken back instantly → not counted. The OS just drops them. Not entirely free: if the page is touched again, it costs a page fault and a re-read from disk. But since the OS can reclaim them the moment memory gets tight, clean pages can never be what runs the system out of RAM.
-- Dirty and compressed pages: can't be taken back immediately → counted. The OS first has to compress them or write them to swap. On iOS, with no swap, the only way left may be killing the process.
-
-So **footprint = dirty + compressed**. This is also why `mmap`ing read-only data is cheap: it stays clean, and one copy is shared across every process that maps it.
-
-#### Relation to Processes and Threads
-
-This closes the loop with the earlier sections:
-
-- **Each process** has its own virtual address space backed by its own page table → processes are isolated.
-- A **context switch** between processes also switches the active page table (and the TLB is flushed or tagged so stale translations aren't reused).
-- **Threads within the same process** share one page table, which is exactly why they share heap and global memory while still getting their own private stacks.
+Virtual memory (pages and frames, the page table, the TLB, XNU's vm_map / vm_object / vm_page, page faults, virtual size vs RSS, and reclaiming memory) has its own note: [Virtual Memory](../Operating%20Systems/Foundations/Virtual%20Memory.md).
 
 ## Operating System(OS)
 

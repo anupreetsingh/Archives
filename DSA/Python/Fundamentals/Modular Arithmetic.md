@@ -1,49 +1,94 @@
 # Modular Arithmetic
 
-Modular arithmetic works with remainders. For a positive modulus $M$, applying the modulo operation to an integer converts it to a representative in the range
+Modular arithmetic works with remainders. The starting point is the **modulo operation**, written as $a\bmod M$ or `a % M` in Python.
 
-$$
-0, 1, 2, \ldots, M-1.
-$$
+## The Modulo Operation
 
-In other words, for every integer $a$, there are unique integers $q$ and $r$ such that
+In Python's `a % b`, `a` is the **dividend** (the number being divided), and `b` is the **divisor**. For the integer examples below, either number can be positive or negative, but **the divisor cannot be zero**.
 
-$$
-a=qM+r, \qquad 0\le r<M.
-$$
+### Python's General Rule
 
-Here, $qM$ is an integer multiple of $M$, while $r$ is the part left over. Subtracting the remainder gives
+Python uses one rule regardless of the signs of the integers:
 
-$$
-a-r=qM.
-$$
-
-Therefore, $a-r$ is divisible by $M$. The modulo operation removes the complete-multiple part $qM$ and returns the remainder $r$:
-
-$$
-a\bmod M=r.
-$$
-
-For example, with modulus $7$:
-
-$$
-17\bmod 7=3
-$$
-
-because $17=2(7)+3$. Negative integers are also represented by a number in the same range:
-
-$$
--4\bmod 7=3
-$$
-
-because $-4=-1(7)+3$.
-
-Python follows this convention when $M$ is positive.
-
-```python
-17 % 7   # 3
--4 % 7   # 3
+```text
+a = (a // b) * b + (a % b)
 ```
+
+This says **dividend = quotient × divisor + remainder**. Rearranging it gives a way to calculate the remainder:
+
+```text
+a % b = a - (a // b) * b
+```
+
+Here, `//` is **floor division**: it rounds the quotient down toward negative infinity. For example, $17/7\approx2.43$ rounds down to $2$, while $-17/7\approx-2.43$ rounds down to $-3$.
+
+To calculate `a % b`:
+
+1. Calculate the floor quotient `a // b`.
+2. Multiply that quotient by `b` to get a multiple of the divisor.
+3. Subtract that multiple from `a`.
+
+The remainder is **the number that must be added to the chosen multiple to reach the dividend**. That number can be positive, negative, or zero.
+
+### Examples with All Four Sign Combinations
+
+Keep the magnitudes $17$ and $7$ the same and change their signs. Each row follows the three steps above:
+
+| Operation | Floor quotient: `a // b` | Chosen multiple: `(a // b) * b` | Remainder: `a - (a // b) * b` |
+|---|---|---|---|
+| `17 % 7` | $\lfloor17/7\rfloor=2$ | $2\times7=14$ | $17-14=\mathbf{3}$ |
+| `-17 % 7` | $\lfloor-17/7\rfloor=-3$ | $(-3)\times7=-21$ | $-17-(-21)=-17+21=\mathbf{4}$ |
+| `17 % -7` | $\lfloor17/(-7)\rfloor=-3$ | $(-3)\times(-7)=21$ | $17-21=\mathbf{-4}$ |
+| `-17 % -7` | $\lfloor(-17)/(-7)\rfloor=2$ | $2\times(-7)=-14$ | $-17-(-14)=-17+14=\mathbf{-3}$ |
+
+The brackets $\lfloor\ \rfloor$ mean round down, just like `//`. When the signs differ, the quotient is approximately $-2.43$, so the floor quotient is $-3$. When the signs match, it is approximately $2.43$, so the floor quotient is $2$.
+
+For `-17 % 7`, subtracting the negative multiple $-21$ means adding $21$, giving $4$. Adding that remainder back confirms the rule: $-21+4=-17$. With `17 % -7`, the chosen multiple is $21$, so the amount added to reach $17$ is negative: $21+(-4)=17$.
+
+### How the Divisor's Sign Affects the Remainder
+
+The remainder is **zero or has the same sign as the divisor**, and its magnitude is always smaller than the divisor's magnitude:
+
+- **Positive divisor:** the chosen multiple is the greatest multiple less than or equal to the dividend. The remainder $r$ satisfies $0\le r<b$.
+- **Negative divisor:** the chosen multiple is the smallest multiple greater than or equal to the dividend. The remainder $r$ satisfies $b<r\le0$.
+
+If the dividend is already a multiple of the divisor, there is nothing to add, so the remainder is $0$.
+
+### How C++ Differs
+
+For signed integers, C++ uses `/` for integer division and **truncates the quotient toward zero**. Python's `//` rounds down toward negative infinity. For example, $-17/7\approx-2.43$ becomes $-2$ in C++ and $-3$ in Python.
+
+The same relationship between the dividend, quotient, and remainder holds for valid C++ integer division, but with `/` in place of Python's `//`:
+
+```text
+a = (a / b) * b + (a % b)
+a % b = a - (a / b) * b
+```
+
+Choosing a different quotient changes the multiple subtracted from the dividend. Compare the same four sign combinations:
+
+| Operation | C++ integer quotient: `a / b` | C++ remainder: `a - (a / b) * b` | Python remainder |
+|---|---|---|---|
+| `17 % 7` | $2$ | $17-(2\times7)=17-14=\mathbf{3}$ | $3$ |
+| `-17 % 7` | $-2$ | $-17-((-2)\times7)=-17-(-14)=\mathbf{-3}$ | $4$ |
+| `17 % -7` | $-2$ | $17-((-2)\times(-7))=17-14=\mathbf{3}$ | $-4$ |
+| `-17 % -7` | $2$ | $-17-(2\times(-7))=-17-(-14)=\mathbf{-3}$ | $-3$ |
+
+For `-17 % 7`, C++ chooses the multiple $-14$, so the remainder is $-3$: $-14+(-3)=-17$. Python chooses $-21$, so the remainder is $4$: $-21+4=-17$.
+
+Therefore, a nonzero remainder follows the **dividend's sign in C++** and the **divisor's sign in Python**. Their results differ when the operands have opposite signs and the division has a nonzero remainder.
+
+For converting a C++ remainder to a nonnegative result with a positive modulus, see [C++ Operators](<../../C++/Fundamentals/Operators.md#negative-numbers-truncation-not-floor>).
+
+### Positive Moduli in Modular Arithmetic
+
+The modular arithmetic sections below use a **positive modulus $M$**. In that setting, the rule is written as
+
+$$
+a=qM+r, \qquad 0\le r<M,
+$$
+
+where $q$ is the floor quotient and $r=a\bmod M$. Subtracting the remainder gives $a-r=qM$, which is divisible by $M$.
 
 ## Congruence
 

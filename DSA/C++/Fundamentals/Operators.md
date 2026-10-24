@@ -48,23 +48,17 @@ C++ has no separate `//` operator. The **same** `/` does integer division when b
 
 ### Negative Numbers: Truncation, Not Floor
 
-Python's `//` rounds **down** toward negative infinity. C++'s integer `/` **truncates toward zero**. The two agree for positive numbers and differ for negatives:
+See [How C++ Differs](<../../Python/Fundamentals/Modular Arithmetic.md#how-c-differs>) for the division rule, remainder calculation, and comparison with Python across all four sign combinations.
+
+To obtain Python's nonnegative result for a **positive modulus `m`**, add `m` only when the C++ remainder is negative. This is useful in hashing and wrap-around indexing:
 
 ```cpp
--10 / 3     // -3   (C++: -3.33 truncated toward zero)
--10 % 3     // -1   (the remainder takes the sign of the left operand)
-10 % -3     //  1
-```
-
-```python
--10 // 3    # -4    (Python: -3.33 floored)
--10 % 3     #  2    (Python: the remainder takes the sign of the right operand)
-```
-
-Both languages keep the identity `(a / b) * b + a % b == a`. They just pick a different quotient. To get Python's always-non-negative modulo in C++ (common in hashing and wrap-around indexing, see [Modular Arithmetic](<../../Python/Fundamentals/Modular Arithmetic.md>)):
-
-```cpp
-int python_mod = ((a % m) + m) % m;   // ((-10 % 3) + 3) % 3 = 2
+int a = -17;
+int m = 7;                 // m must be positive
+int python_mod = a % m;    // -3
+if (python_mod < 0) {
+    python_mod += m;       // -3 + 7 = 4
+}
 ```
 
 ### No `**`: Use `std::pow`
