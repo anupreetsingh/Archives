@@ -26,25 +26,25 @@ Even if no TreeNode object exists, by using recursion you often explore this imp
 
 - Depth-First Search (DFS) over the decision tree/solution space.
 - General approach:
-  1. Choose an option
-  2. move deeper into the tree in dfs fashion -> If end condition met → record the solution.
-  3. Undo the choice → try the next option (backtrack).
+  1. **Choose** an option
+  2. **Explore** deeper into the tree in dfs fashion -> If end condition met → record the solution.
+  3. **Undo** the choice → try the next option (backtrack).
 - Core idea: "DFS + Undo Step".
 
 Backtracking: explores all possible choices in a conceptual decision tree. Stops recursion when:
 
-- **Success:** a valid solution is found (satisfactory condition).
-- **Failure:** current path violates constraints and is pruned early.
+- **Base case:** a valid solution is found.
+- **Guard case (prune):** the current path already breaks a constraint, so the branch is cut early.
 
 ```python
 def backtrack(path, choices, target_sum):
-    if sum(path) == target_sum:   # Success: found a valid solution
+    if sum(path) == target_sum:   # Base case: found a valid solution
         print("Solution:", path)
         return
-    if sum(path) > target_sum:    # Failure: prune this branch (no solution)
+    if sum(path) > target_sum:    # Guard case (prune): this branch can't reach the target
         return
     for c in choices: # The for loop lets you go over choices at the current level in decision tree
-        if c in path:
+        if c in path:             # Guard case: skip a choice already used in this path
             continue
         path.append(c)            # Choose
         backtrack(path, choices, target_sum)  # Explore deeper

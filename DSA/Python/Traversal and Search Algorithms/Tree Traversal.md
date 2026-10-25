@@ -95,6 +95,7 @@ class TreeNode:
 ```python
 def inorder_recursive(node):
     """Recursive Inorder Traversal"""
+    # Base case: empty subtree, nothing to visit
     if not node:
         return
     inorder_recursive(node.left)     # Visit left subtree
@@ -125,6 +126,7 @@ def inorder_iterative(root):
 ```python
 def preorder_recursive(node):
     """Recursive Preorder Traversal"""
+    # Base case: empty subtree, nothing to visit
     if not node:
         return
     print(node.val)                 # Process current node
@@ -158,6 +160,7 @@ def preorder_iterative(root):
 ```python
 def postorder_recursive(node):
     """Recursive Postorder Traversal"""
+    # Base case: empty subtree, nothing to visit
     if not node:
         return
     postorder_recursive(node.left)   # Visit left subtree

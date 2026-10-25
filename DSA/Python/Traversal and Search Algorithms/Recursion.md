@@ -1,4 +1,4 @@
-# Recursion in Python — Notes & Examples
+# Recursion
 
 ## Introduction
 
@@ -12,42 +12,61 @@ Key idea:
 
 ## Designing a Recursive Function — Ground Rules
 
-1. Define the TRUE BASE CASE (smallest solvable input).
+1. Define the BASE CASE (smallest input with a direct answer).
 2. Handle the base case correctly (all results depend on it).
-3. Consider GUARD CASES (invalid/out-of-bounds situations).
+3. Consider GUARD CASES (branches that can't produce an answer).
 4. Ensure PROGRESS toward the base case in each recursive call.
 5. Combine the results of recursive calls to form the solution.
 6. Optimize with memoization if subproblems repeat.
 
-## True Base Case vs Guard Case
+## Base Case vs Guard Case
 
-- **True Base Case:** smallest *valid* problem instance with direct answer.
-- **Guard Case:** Defensive stop for invalid or unsafe situations. Prevents runtime errors or meaningless work.
+Every stop in a recursive function is one of two kinds, depending on whether it returns a real answer.
+
+- **Base Case:** the smallest case of the problem, where the correct answer is known directly without recursing further, such as `fib(1) = 1` or reaching the goal in a search.
+- **Guard Case:** a check, usually at the start of a recursive function, that ends further exploration without recording or returning a real answer. It returns a "nothing here" value instead (`0`, `False`, `None`, `-1`). This includes out-of-bounds calls, blocked cells, negative input, running out of choices, and branches that can't reach the goal.
+
+In graph traversals and decision trees, a guard case that cuts off a branch not worth exploring further is labeled `Guard case (prune)`.
 
 ---
 
-## Example: Path Counting in a Grid (with guard case)
+## Example: Escaping a Maze (with guard case)
+
+The input is a 2D grid where `0` is open and `1` is a wall. Starting at `start`, the function explores the maze by moving up, down, left or right, and returns `True` if it can reach `end`.
 
 ```python
-def count_paths(grid, r, c):
-    """
-    Count paths from (r,c) to bottom-right in a grid.
-    True base case: reached destination cell → 1 path
-    Guard case: out-of-bounds or blocked cell → 0 paths
-    """
-    rows, cols = len(grid), len(grid[0])
+def has_path(maze, start, end):
+    rows, cols = len(maze), len(maze[0])
+    visited = set()
 
-    # Guard case first → prevents index errors
-    if r >= rows or c >= cols or grid[r][c] == 1:
-        return 0
+    def dfs(r, c):
+        # Guard case: out of bounds, hit a wall, or already visited.
+        if not (0 <= r < rows and 0 <= c < cols) or maze[r][c] == 1 or (r, c) in visited:
+            return False
 
-    # True base case
-    if r == rows - 1 and c == cols - 1:
-        return 1
+        # Base case: reached the exit.
+        if (r, c) == end:
+            return True
 
-    # Recursive step → explore right and down
-    return count_paths(grid, r+1, c) + count_paths(grid, r, c+1)
+        visited.add((r, c))
+
+        # Recursive step: explore down, up, right and left.
+        return dfs(r + 1, c) or dfs(r - 1, c) or dfs(r, c + 1) or dfs(r, c - 1)
+
+    return dfs(*start)
+
+maze = [
+    [0, 0, 1, 0],
+    [1, 0, 1, 0],
+    [1, 0, 0, 0],
+    [0, 1, 1, 0],
+]
+
+print(has_path(maze, (0, 0), (3, 3)))  # True: base case reached.
+print(has_path(maze, (0, 0), (3, 0)))  # False: (3, 0) is walled in, every branch ends at a guard case.
 ```
+
+`visited` stops the search from walking in circles, so each open cell is explored at most once and time is O(rows × cols).
 
 ---
 
@@ -55,18 +74,17 @@ def count_paths(grid, r, c):
 
 - Recursion works by breaking a problem into smaller instances.
 - Always define:
-  - TRUE BASE CASE → smallest valid problem.
+  - BASE CASE → smallest case, answer known directly.
   - PROGRESS → recursive step reduces the problem.
-  - GUARD CASES → defensive stops for invalid/unsafe cases.
 - If recursion recomputes the same subproblems, consider memoization or bottom-up dynamic programming.
 
 Pattern:
 
 ```python
 def recursive_function(params):
-    if <guard condition>:
+    if <guard condition>:          # Guard case (if needed)
         return <sentinel/0/None>
-    if <true base case>:
+    if <base case>:
         return <direct answer>
     return combine( recursive_function(smaller_params) )
 ```

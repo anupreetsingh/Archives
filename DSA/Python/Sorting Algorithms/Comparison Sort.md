@@ -84,7 +84,7 @@ It is called merge sort because the important work happens during merging: two a
 ```python
 def merge_sort(nums):
     n = len(nums)
-    # Recursion Base case
+    # Base case: 0 or 1 element is already sorted
     if n <= 1:
         return nums
 
@@ -132,6 +132,7 @@ For the list-comprehension implementation:
 
 ```python
 def quick_sort(nums):
+    # Base case: 0 or 1 element is already sorted
     if len(nums) <= 1:
         return nums
 
@@ -160,7 +161,7 @@ def quick_sort(nums):
 
     # Helper function to recursively 3-way partition around a pivot in place
     def split(l, r):
-        # Recursion base case: invalid and single-element subarrays return immediately
+        # Base case: empty and single-element subarrays are already sorted
         if l >= r:
             return
 

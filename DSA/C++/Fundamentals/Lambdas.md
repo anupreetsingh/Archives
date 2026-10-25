@@ -246,10 +246,12 @@ A lambda can't refer to itself by name, since it's still being defined. Two ways
 
 ```cpp
 // C++23: an explicit object parameter ("deducing this")
+// Base case: n <= 1 returns 1
 auto fact = [](this auto self, int n) -> int { return n <= 1 ? 1 : n * self(n - 1); };
 fact(5);    // 120
 
 // Pre-C++23: capture a std::function by reference
+// Base case: n < 2 returns n (fib(0) = 0, fib(1) = 1)
 std::function<int(int)> fib = [&fib](int n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); };
 fib(10);    // 55
 ```

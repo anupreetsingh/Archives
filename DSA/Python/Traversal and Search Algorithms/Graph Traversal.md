@@ -44,7 +44,13 @@ Any directed graph:                 0 <= E <= V(V - 1)
 - Explores all neighbors at "length 1" (i.e., one edge away) before moving to length 2, and so on.
 - Uses a queue (FIFO) to explore neighbors in order.
 - Finds shortest paths in unweighted graphs.
-- Good for problems requiring minimum steps or closest nodes.
+- Good for problems requiring level order traversal, minimum steps or closest nodes.
+
+LeetCode problems that show where BFS fits best (solution in the latest submission):
+
+- [1091. Shortest Path in Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/): fewest steps in a grid.
+- [994. Rotting Oranges](https://leetcode.com/problems/rotting-oranges/): several start nodes, counting levels.
+- [127. Word Ladder](https://leetcode.com/problems/word-ladder/): fewest steps in a graph that isn't given directly.
 
 ## DFS (Depth-First Search)
 
@@ -53,6 +59,12 @@ Any directed graph:                 0 <= E <= V(V - 1)
 - Uses recursion or stack (LIFO).
 - Does not guarantee shortest path.
 - Good for connectivity, cycle detection, topological ordering.
+
+LeetCode problems that show where DFS fits best (solution in the latest submission):
+
+- [200. Number of Islands](https://leetcode.com/problems/number-of-islands/): connected groups in a grid.
+- [547. Number of Provinces](https://leetcode.com/problems/number-of-provinces/): connected groups in an adjacency matrix.
+- [133. Clone Graph](https://leetcode.com/problems/clone-graph/): visiting every node of an adjacency list.
 
 ## Both BFS and DFS
 
