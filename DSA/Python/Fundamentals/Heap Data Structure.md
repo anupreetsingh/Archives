@@ -109,11 +109,13 @@ from heapq import heapify, heappush, heappop, heappushpop, heapreplace
 # But usually people just import the module and use whatever function they need from the module
 ```
 
-### 1. Convert list into a heap
+### 1. Use a list as a heap
 
 Syntax: `heapq.heapify(nums)`
 
-`heapify` rearranges the list in place and returns `None`, so do not assign its result to another variable.
+`heapify` rearranges the elements of the existing list in place to satisfy the heap property. `nums` remains the same Python list; no separate heap object is created. It returns `None`, so do not assign its result to another variable.
+
+Subsequent operations such as `heapq.heappush(nums, item)` and `heapq.heappop(nums)` also modify this same list, maintaining heap order as elements are added or removed. `heappush` returns `None`; `heappop` returns the removed smallest element. The list is not fully sorted: these operations restore the parent-child ordering by moving elements along tree paths, rather than shifting everything into sorted order.
 
 Python 3.14 and newer also provide `heapq.heapify_max(nums)` for building a max-heap in place. In older Python versions, use negated values(opposite sign) when you need max-heap behavior with `heapq`.
 
