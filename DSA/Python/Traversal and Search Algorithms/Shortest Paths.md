@@ -7,7 +7,7 @@ Dijkstra's algorithm finds the shortest path from one source node to every other
 ### Core Idea
 
 - Keep the best known distance to each node in `distances`. Start the source at `0` and every other node at `infinity`.
-- Keep a min-heap of `(distance, node)` candidates, initialized to `[(0, source)]`. It always hands back the cheapest route that has been discovered but not yet explored.
+- Keep a `min_heap` of `(distance, node)` candidates, initialized to `[(0, source)]`. It always hands back the cheapest route that has been discovered but not yet explored.
 - Pop the cheapest candidate, `(current_distance, current_node)`. That distance is final, and the node is now **settled**.
 - **Relax** every edge out of the settled node. Relaxing an edge means testing whether routing through the settled node gives its neighbour a shorter route than the one already recorded, and taking the shorter one if so(Relaxing as in lowering the supposed distance). For an edge `current_node -> v` with weight `w`: if `current_distance + w < distances[v]`, update `distances[v]` and push `(distances[v], v)` onto the heap.
 - A node is pushed once per improvement, so the heap can hold several entries for it. Only its first pop settles it; later entries are **stale** and are skipped.
@@ -74,7 +74,7 @@ def dijkstra(graph, source):
     while min_heap:
         current_distance, current_node = heapq.heappop(min_heap)
 
-        # From en earlier iteration, we have a shorter distance for reaching `current_node` 
+        # From an earlier iteration, we have a shorter distance for reaching `current_node`
         # So there is no point in considering the prospect of reaching current_node 
         # from this larger distance and further explore it's neighbours
         # This makes it so that a node's neighbours are only explored once, when it is popped from the heap as the smallest distance from source to that node
