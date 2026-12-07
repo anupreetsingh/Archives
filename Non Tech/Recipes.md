@@ -90,29 +90,7 @@ Assemble in given Order:
 
 ## INDIAN
 
-### Egg Keema Roll-
-
-- Cook [Lamb/Beef Keema Masala] / Chicken Keema until dry and flavorful
-- Heat a paratha / roti on a tawa with a little oil
-- Beat 1 Egg with Salt + Black Pepper + chopped Green Chillies
-- Pour egg on the tawa and place the paratha on top so the egg sticks to one side
-- Flip and cook until the paratha is crisp and the egg is fully cooked
-- Add Keema + sliced Onion + Green Chutney + Chaat Masala + Lemon Juice
-- Optional: Add Ketchup / Chili Sauce / Mayo
-
-### Schezwan Frankie Roll-
-
-- Sauté Onion + Bell Pepper + Green Chillies
-- Add Schezwan chutney + a little Water and simmer for 1-2 minutes
-- Add Chicken breast strips and cook until internal temp is 165F
-- Add Corn Starch slurry and cook until the sauce thickens
-- Finish with Chilli Oil + Coriander
-- Heat a paratha / roti on a tawa with a little oil
-- Beat 1 Egg with Salt + Black Pepper, pour on the tawa, and place the paratha on top so the egg sticks to one side
-- Add Chicken Schezwan filling + Frankie Masala + Coriander + grated Cheese
-- Roll tightly and toast seam-side down
-
-### Amritsari murgh Recipe-
+### Amritsari Murgh Recipe-
 
 - Marination(Place -1kg chicken+GG paste(1tbsp)+ kasoori methi(1tsp)+ Dhanya Powder(1tsp)+Degi mirch(1tsp)+Haldi powder(0.5tsp)+Ghee(2tsp)+pinch of salt+Curd(2Tbsp)+Oil(1.5tsp)
 - Raw Masala(Don’t need to toast only need to crush) - kaali mirch(2tbsp)+sukha dhaniya(1tbsp)+ badi elaichi(2)+hari elaichi(2)+Laung(3-4)+Methi Daana(0.25tsp)+Jeera(0.5tsp)+mustard Seeds(0.25tsp)
@@ -120,7 +98,7 @@ Assemble in given Order:
 - Saute 3 finely chopped onion+2 Chopped green chillis+ Raw Masala+2 tomatoes+ Curd(2 tbsp)+Partially cooked chicken+Water and simmer with lid on top
 - End with dhaniya and butter/ghee
 
-### Chicken Pakora-
+### Chicken Pakora -
 
 - Mix Curd + Salt + Laal Mirch + Haldi + Jeera Powder + Chilli Flakes + Ginger-Garlic Paste
 - Add Chicken and leave to marinate
@@ -148,7 +126,7 @@ Assemble in given Order:
 - Add chicken and cover on high flame to make yogurt release its water, then uncover and cook away the rawness of yogurt.
 - Add a little boiling water, Cover and Cook until oil floats on top
 
-### Chicken Curry(Cooker)
+### Chicken Curry (Cooker)
 
 - Heat up Mustard oil
 - Optionally add Tej Patta +  Laung until laung cracks
@@ -266,15 +244,15 @@ Assemble in given Order:
 - Top with cheddar and mozzarella cheeseand sautéed bread crumbs(1/2 cup) at the end
 - Bake at 190C  for 30 min.
 
-### Riccota cheese
+### Ricotta cheese
 
-- Warm up milk ,add heavy cream, some salt, stir , add white vinegar and keep stirring
+- Warm up milk, add heavy cream, some salt, stir , add white vinegar and keep stirring
 
 ### Lasagna Recipe
 
 #### 1. Veg Lasagna Recipe-(<https://www.youtube.com/watch?v=abmjDCk_wVQ&t=227s>)
 
-- Mix marinara sauce+sauted vegetable of choice(Mushrooms,Carrots,broccoli,Riccota cheese, zuchinni,spinach, Bell pepper, sweet corn, etc)
+- Mix marinara sauce+sauted vegetable of choice(Mushrooms, Carrots, Broccoli, Ricotta cheese, zucchini, spinach, Bell pepper, sweet corn, etc)
 - Make white cheese sauce
 - Keep lasagna noodles in hot water for 2 min
 - Layer up in the order of Read sauce+lasagna sheet+white sauce+Red sauce+cheese+parmesan.
@@ -357,31 +335,6 @@ Assemble in given Order:
 - For Sauce: On Low heat Mix Gochujang + Hot Sauce + Honey + Olive Oil/Butter
 - Coat cooked chicken in sauce
 - Top with sesame seeds
-
-### Chicken Manchurian
-
-- Marinate Chicken breast cubes with Salt + Black Pepper + Ginger-Garlic Paste + Egg for 30 minutes
-- Add Corn Starch and mix until chicken is coated
-- Fry chicken until crispy and internal temp is 165F
-- Sauté Garlic + Ginger + sliced Green Chillies + Onion + Bell Pepper
-- Add Ketchup + Soy Sauce / Oyster Sauce + Vinegar + Chili Sauce
-- Add a little Water / Chicken Stock and simmer for 1-2 minutes
-- Add Corn Starch slurry and cook until the sauce thickens
-- Toss fried chicken in the sauce
-- Finish with a small drizzle of toasted sesame oil
-- Top with Scallions
-
-## Fried Rice
-
-- Use day-old cooked rice, or cook rice ahead and let it cool
-- Scramble Eggs in a hot pan and set aside
-- Sauté Garlic + Ginger + Scallions(light part) until fragrant
-- Add Carrot + Peas + Bell Pepper + Cabbage and sauté until slightly softened
-- Add protein of choice: Chicken / Shrimp / Beef / Tofu
-- Add rice and stir fry on high heat until the grains separate
-- Add Soy Sauce + White Pepper + Salt to taste
-- Add scrambled Eggs back in and toss everything together
-- Finish with Scallions(green part) + a small drizzle of toasted sesame oil
 
 ### Bibimbap(Korean Mixed Rice Bowl)
 
@@ -519,16 +472,14 @@ Assemble in given Order:
 
 ### Chicken Chickpea Salad-
 
-- Option 1: Add Grilled Chicken / salmon / Tofu + Spinach / Kale + chickpeas + Red Bell Pepper / Cucumber + Red Cabbage / Tomato.
+- Add Grilled chicken + Chickpeas + Spinach + Red Bell Pepper + Red Cabbage.
 - Drizzle with Yogurt Sauce(made from Chipotle or Schezwan)
 
-### Sweetpotato Chickpea Bowl-
+### Tofu  Chickpea Salad-
 
-- Add Grilled Tofu / Chicken / Salmon
+- Add Grilled Tofu
 - Add Cooked Sweet potato + Kale
-- Add Corn + Beans
-- Add Quinoa
-- Add Crumbled Feta cheese(Optional)
+- Add Boiled Corn + Beans
 - Drizzle with Garlic Yogurt Sauce
 
 ### Carrot Salad-
